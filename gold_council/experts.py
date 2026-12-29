@@ -56,7 +56,7 @@ def _ridge():
 def _boost():
     return LGBMRegressor(n_estimators=150, learning_rate=0.03, num_leaves=7, min_child_samples=40,
                          subsample=0.8, subsample_freq=1, colsample_bytree=0.7, reg_lambda=5.0,
-                         objective="mae", random_state=0, n_jobs=2, verbose=-1)
+                         objective="mae", random_state=0, n_jobs=1, verbose=-1)
 
 
 def roster(table: pd.DataFrame) -> dict:

@@ -98,7 +98,7 @@ def cmd_forecast(args) -> None:
     now = datetime.now(TEHRAN)
     day, hour = _target_day(now)
     table = features.domestic(market, hour, live_day=day)
-    ounce = features.ounce(market, live=True)["2020":]
+    ounce = features.ounce(market, live=True)["2023":]
     print(f"Issued {now:%Y-%m-%d %H:%M} Tehran, target close {day:%a %Y-%m-%d}\n")
     result = {}
     rows = [("gold18", "18k gold, gram (toman)", table, 0.1),

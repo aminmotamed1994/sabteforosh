@@ -75,3 +75,24 @@ def chronos(table: pd.DataFrame, target: str, horizons=(1, 5, 20), context: int 
     middle = np.stack([np.asarray(m).reshape(-1) for m in middle])
     columns = {h: np.log(middle[:, h - 1]) - last.iloc[rows].to_numpy() for h in horizons}
     return pd.DataFrame(columns, index=table.index[rows])
+
+
+def main(since: str = "2025-10-01") -> None:
+    from . import backtest, data, features
+
+    market = data.load()
+    domestic, ounce = features.domestic(market), features.ounce(market)["2023-10":]
+    for table, target in ((domestic, "gold18"), (domestic, "usd"), (ounce, "ounce")):
+        zero_shot = chronos(table, target)
+        for horizon in (1, 5, 20):
+            paths, y = backtest.expert_paths(table, target, horizon)
+            paths["council"], _ = backtest.council(paths, y, horizon)
+            paths["chronos2"] = zero_shot[horizon]
+            paths["lstm_prices"] = lstm(table, target, horizon, on_prices=True)
+            paths["lstm_returns"] = lstm(table, target, horizon, on_prices=False)
+            print(f"\n{target}, {horizon} trading days ahead")
+            print(backtest.summary(paths[since:], y[since:], horizon).round(3).to_string())
+
+
+if __name__ == "__main__":
+    main()
