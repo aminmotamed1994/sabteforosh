@@ -65,6 +65,21 @@ def interval(center: pd.Series, y: pd.Series, vol: pd.Series, horizon: int, leve
     return pd.DataFrame({"low": center - half, "high": center + half})
 
 
+def chance_up(center: pd.Series, y: pd.Series, vol: pd.Series, horizon: int,
+              window: int = 250) -> pd.Series:
+    """P(price rises), read from the model's own recent scaled errors rather than a bell curve."""
+    scale = (vol * np.sqrt(horizon)).clip(lower=1e-4)
+    error = ((y - center) / scale).to_numpy()
+    need = (-center / scale).to_numpy()
+    out = np.full(len(y), np.nan)
+    for i in range(len(y)):
+        past = error[max(0, i - horizon + 1 - window):max(0, i - horizon + 1)]
+        past = past[~np.isnan(past)]
+        if len(past) >= 40:
+            out[i] = ((past > need[i]).sum() + 1) / (len(past) + 2)
+    return pd.Series(out, center.index)
+
+
 def diebold_mariano(loss_a, loss_b, horizon: int) -> float:
     """Two-sided p-value for equal accuracy, with a HAC variance for overlapping horizons."""
     d = np.asarray(loss_a - loss_b, float)

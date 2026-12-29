@@ -71,7 +71,7 @@ def domestic(market: Market, issue_hour: float = 10.0, live_day=None) -> pd.Data
 def ounce(market: Market, live: bool = False) -> pd.DataFrame:
     """One row per weekday close; the forecast is issued after the previous close."""
     close = np.log(market.daily["ounce"].close)["2012":]
-    close = close[close.index.dayofweek < 5]
+    close = close[close.index.day_of_week < 5]
     if live:
         close.loc[close.index[-1] + pd.offsets.BDay(1)] = np.nan
     table = pd.DataFrame(index=close.index)
